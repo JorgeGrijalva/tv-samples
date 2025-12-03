@@ -29,21 +29,54 @@ import androidx.navigation.navArgument
 import com.google.jetstream.presentation.screens.Screens
 import com.google.jetstream.presentation.screens.categories.CategoryMovieListScreen
 import com.google.jetstream.presentation.screens.dashboard.DashboardScreen
+import com.google.jetstream.presentation.screens.login.LoginScreen
 import com.google.jetstream.presentation.screens.movies.MovieDetailsScreen
 import com.google.jetstream.presentation.screens.videoPlayer.VideoPlayerScreen
+import com.google.jetstream.presentation.screens.xtreamplayer.XtreamVideoPlayerScreen
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.collectAsState
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun App(
-    onBackPressed: () -> Unit
+    onBackPressed: () -> Unit,
+    viewModel: MainViewModel = hiltViewModel()
 ) {
-
     val navController = rememberNavController()
     var isComingBackFromDifferentScreen by remember { mutableStateOf(false) }
 
+    val isAuthenticated by viewModel.isAuthenticated.collectAsState()
+
+    // Determine start destination based on auth
+    // Ideally this should be done before rendering NavHost or handled via a Splash screen
+    // For simplicity, we start at Login if not auth, else Dashboard.
+    // However, since `startDestination` is fixed string, we might need a Loading/Splash screen
+    // or just default to Login and navigate if auth.
+    // Let's assume default is Login.
+
     NavHost(
         navController = navController,
-        startDestination = Screens.Dashboard(),
+        startDestination = Screens.Login(),
         builder = {
+            composable(route = Screens.Login()) {
+                if (isAuthenticated == true) {
+                    // Navigate to Dashboard and clear backstack
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screens.Dashboard()) {
+                            popUpTo(Screens.Login()) { inclusive = true }
+                        }
+                    }
+                }
+                LoginScreen(
+                    onLoginSuccess = {
+                        navController.navigate(Screens.Dashboard()) {
+                            popUpTo(Screens.Login()) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
             composable(
                 route = Screens.CategoryMovieList(),
                 arguments = listOf(
@@ -72,10 +105,13 @@ fun App(
                         type = NavType.StringType
                     }
                 )
-            ) {
+            ) { backStackEntry ->
+                val movieId = backStackEntry.arguments?.getString(MovieDetailsScreen.MovieIdBundleKey)
                 MovieDetailsScreen(
                     goToMoviePlayer = {
-                        navController.navigate(Screens.VideoPlayer())
+                        if (movieId != null) {
+                            navController.navigate(Screens.VideoPlayer.withArgs(movieId))
+                        }
                     },
                     refreshScreenWithNewMovie = { movie ->
                         navController.navigate(
@@ -86,6 +122,22 @@ fun App(
                             }
                         }
                     },
+                    onBackPressed = {
+                        if (navController.navigateUp()) {
+                            isComingBackFromDifferentScreen = true
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = Screens.XtreamVideoPlayer(),
+                arguments = listOf(
+                    navArgument("streamUrl") { type = NavType.StringType },
+                    navArgument("streamTitle") { type = NavType.StringType }
+                )
+            ) {
+                XtreamVideoPlayerScreen(
                     onBackPressed = {
                         if (navController.navigateUp()) {
                             isComingBackFromDifferentScreen = true
@@ -105,8 +157,8 @@ fun App(
                             Screens.MovieDetails.withArgs(movieId)
                         )
                     },
-                    openVideoPlayer = {
-                        navController.navigate(Screens.VideoPlayer())
+                    openVideoPlayer = { movie ->
+                         navController.navigate(Screens.VideoPlayer.withArgs(movie.id))
                     },
                     onBackPressed = onBackPressed,
                     isComingBackFromDifferentScreen = isComingBackFromDifferentScreen,
@@ -115,7 +167,14 @@ fun App(
                     }
                 )
             }
-            composable(route = Screens.VideoPlayer()) {
+            composable(
+                route = Screens.VideoPlayer(),
+                arguments = listOf(
+                    navArgument(VideoPlayerScreen.MovieIdBundleKey) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
                 VideoPlayerScreen(
                     onBackPressed = {
                         if (navController.navigateUp()) {

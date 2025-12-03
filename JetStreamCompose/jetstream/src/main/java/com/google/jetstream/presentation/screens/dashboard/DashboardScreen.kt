@@ -61,6 +61,7 @@ import com.google.jetstream.presentation.screens.Screens
 import com.google.jetstream.presentation.screens.categories.CategoriesScreen
 import com.google.jetstream.presentation.screens.favourites.FavouritesScreen
 import com.google.jetstream.presentation.screens.home.HomeScreen
+import com.google.jetstream.presentation.screens.livetv.LiveTvScreen
 import com.google.jetstream.presentation.screens.movies.MoviesScreen
 import com.google.jetstream.presentation.screens.profile.ProfileScreen
 import com.google.jetstream.presentation.screens.search.SearchScreen
@@ -267,6 +268,17 @@ private fun Body(
                 onTVShowClick = { movie -> openMovieDetailsScreen(movie.id) },
                 onScroll = updateTopBarVisibility,
                 isTopBarVisible = isTopBarVisible
+            )
+        }
+        composable(Screens.LiveTv()) {
+            LiveTvScreen(
+                onChannelSelected = { url, title ->
+                    val encodedUrl = java.net.URLEncoder.encode(url, "UTF-8")
+                    val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                    navController.navigate(
+                        Screens.XtreamVideoPlayer.withArgs(encodedUrl, encodedTitle)
+                    )
+                }
             )
         }
         composable(Screens.Favourites()) {

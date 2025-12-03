@@ -33,12 +33,15 @@ enum class Screens(
     Categories(isTabItem = true),
     Movies(isTabItem = true),
     Shows(isTabItem = true),
+    LiveTv(isTabItem = true),
     Favourites(isTabItem = true),
     Search(isTabItem = true, tabIcon = Icons.Default.Search),
     CategoryMovieList(listOf(CategoryMovieListScreen.CategoryIdBundleKey)),
     MovieDetails(listOf(MovieDetailsScreen.MovieIdBundleKey)),
     Dashboard,
-    VideoPlayer(listOf(VideoPlayerScreen.MovieIdBundleKey));
+    Login,
+    VideoPlayer(listOf(VideoPlayerScreen.MovieIdBundleKey)),
+    XtreamVideoPlayer(listOf("streamUrl", "streamTitle"));
 
     operator fun invoke(): String {
         val argList = StringBuilder()

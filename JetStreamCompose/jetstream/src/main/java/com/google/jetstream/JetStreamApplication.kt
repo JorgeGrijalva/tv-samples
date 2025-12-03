@@ -17,23 +17,8 @@
 package com.google.jetstream
 
 import android.app.Application
-import com.google.jetstream.data.repositories.MovieRepository
-import com.google.jetstream.data.repositories.MovieRepositoryImpl
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
+import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
-import dagger.hilt.components.SingletonComponent
 
 @HiltAndroidApp
 class JetStreamApplication : Application()
-
-@InstallIn(SingletonComponent::class)
-@Module
-abstract class MovieRepositoryModule {
-
-    @Binds
-    abstract fun bindMovieRepository(
-        movieRepositoryImpl: MovieRepositoryImpl
-    ): MovieRepository
-}
