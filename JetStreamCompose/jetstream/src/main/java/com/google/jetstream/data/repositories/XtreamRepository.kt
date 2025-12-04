@@ -3,7 +3,7 @@ package com.google.jetstream.data.repositories
 import com.google.jetstream.data.models.*
 import com.google.jetstream.data.remote.TmdbApi
 import com.google.jetstream.data.remote.XtreamCodesApi
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient

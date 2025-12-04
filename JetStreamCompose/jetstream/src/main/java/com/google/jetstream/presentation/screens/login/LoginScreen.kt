@@ -75,35 +75,30 @@ fun LoginScreen(
         ) {
             Text(text = "Xtream Codes Login", style = MaterialTheme.typography.headlineMedium)
 
-            // Note: TvMaterial3 TextField is slightly different or experimental.
-            // Using BasicTextField or similar might be needed if Material3 TextField behaves oddly on TV.
-            // But let's try to simulate standard input fields.
-            // Since TvMaterial3 doesn't have a TextField component identical to Mobile M3 yet,
-            // we might need to rely on standard compose foundation or implement a custom one.
-            // For simplicity in this environment, I'll use a placeholder structure or
-            // standard Compose Material (non-TV) components if available, but I should stick to TV libraries if possible.
-            // Actually, `androidx.tv.material3` doesn't have TextField yet.
-            // Usually we use `androidx.compose.material3.TextField` or `androidx.compose.material.TextField`.
-            // I'll assume I can use standard Material3 components for input fields.
+            // Use JetStream's own TextField implementation or similar input fields
+            // Since we don't have a custom TextField ready in this context, and standard Material3
+            // is not fully imported or might conflict, let's use a basic implementation or try to import explicitly.
+            // However, `androidx.compose.material3` is available in dependencies.
 
+            // Explicitly using androidx.compose.material3.TextField
             androidx.compose.material3.TextField(
                 value = url,
                 onValueChange = { url = it },
-                label = { Text("Server URL (http://...)") },
+                label = { androidx.compose.material3.Text("Server URL (http://...)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             androidx.compose.material3.TextField(
                 value = username,
                 onValueChange = { username = it },
-                label = { Text("Username") },
+                label = { androidx.compose.material3.Text("Username") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             androidx.compose.material3.TextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { androidx.compose.material3.Text("Password") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )

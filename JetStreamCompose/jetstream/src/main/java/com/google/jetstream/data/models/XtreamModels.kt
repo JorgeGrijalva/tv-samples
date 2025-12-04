@@ -18,7 +18,7 @@ data class UserInfo(
     @SerialName("status") val status: String,
     @SerialName("exp_date") val expDate: String? = null,
     @SerialName("is_trial") val isTrial: String? = null,
-    @SerialName("active_cons") val activeCons: String? = null,
+    @SerialName("active_cons") val activeCons: Int? = null,
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("max_connections") val maxConnections: String? = null,
     @SerialName("allowed_output_formats") val allowedOutputFormats: List<String> = emptyList()
