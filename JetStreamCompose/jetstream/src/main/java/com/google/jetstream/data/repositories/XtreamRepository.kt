@@ -148,4 +148,24 @@ class XtreamRepository @Inject constructor(
             else -> "${validUrl}live/$user/$pass/$streamId.$extension"
         }
     }
+
+    suspend fun getVodDetails(streamId: Int): VodInfoResponse? {
+        val (_, user, pass) = getCredentials() ?: return null
+        return try {
+            xtreamApi?.getVodInfo(user, pass, vodId = streamId)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    suspend fun getSeriesDetails(seriesId: Int): SeriesInfoResponse? {
+        val (_, user, pass) = getCredentials() ?: return null
+        return try {
+            xtreamApi?.getSeriesInfo(user, pass, seriesId = seriesId)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 }

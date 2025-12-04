@@ -49,8 +49,7 @@ fun MoviesScreen(
         is MoviesScreenUiState.Loading -> Loading()
         is MoviesScreenUiState.Ready -> {
             Catalog(
-                movieList = s.movieList,
-                popularFilmsThisWeek = s.popularFilmsThisWeek,
+                categoryList = s.categoryList,
                 onMovieClick = onMovieClick,
                 onScroll = onScroll,
                 isTopBarVisible = isTopBarVisible,
@@ -62,9 +61,8 @@ fun MoviesScreen(
 
 @Composable
 private fun Catalog(
-    movieList: MovieList,
-    popularFilmsThisWeek: MovieList,
-    onMovieClick: (movie: Movie) -> Unit,
+    categoryList: List<com.google.jetstream.data.mappers.MovieCategory>,
+    onMovieClick: (Movie) -> Unit,
     onScroll: (isTopBarVisible: Boolean) -> Unit,
     isTopBarVisible: Boolean,
     modifier: Modifier = Modifier,
@@ -90,17 +88,12 @@ private fun Catalog(
         state = lazyListState,
         contentPadding = PaddingValues(top = childPadding.top, bottom = 104.dp)
     ) {
-        item {
-            MoviesScreenMovieList(
-                movieList = movieList,
-                onMovieClick = onMovieClick
-            )
-        }
-        item {
+        items(categoryList.size) { index ->
+            val category = categoryList[index]
             MoviesRow(
                 modifier = Modifier.padding(top = childPadding.top),
-                title = StringConstants.Composable.PopularFilmsThisWeekTitle,
-                movieList = popularFilmsThisWeek,
+                title = category.name,
+                movieList = category.movieList,
                 onMovieSelected = onMovieClick
             )
         }

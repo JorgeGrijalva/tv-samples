@@ -18,35 +18,70 @@ package com.google.jetstream.presentation.screens.shows
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.jetstream.data.entities.MovieList
-import com.google.jetstream.data.repositories.MovieRepository
+import com.google.jetstream.data.mappers.MovieCategory
+import com.google.jetstream.data.mappers.toMovie
+import com.google.jetstream.data.repositories.SessionManager
+import com.google.jetstream.data.repositories.XtreamRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ShowScreenViewModel @Inject constructor(
-    movieRepository: MovieRepository
+    private val xtreamRepository: XtreamRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
-    val uiState = combine(
-        movieRepository.getBingeWatchDramas(),
-        movieRepository.getTVShows()
-    ) { (bingeWatchDramaList, tvShowList) ->
-        ShowScreenUiState.Ready(bingeWatchDramaList = bingeWatchDramaList, tvShowList = tvShowList)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ShowScreenUiState.Loading
-    )
+    private val _uiState = MutableStateFlow<ShowScreenUiState>(ShowScreenUiState.Loading)
+    val uiState: StateFlow<ShowScreenUiState> = _uiState
+
+    init {
+        fetchShows()
+    }
+
+    private fun fetchShows() {
+        viewModelScope.launch {
+            try {
+                val url = sessionManager.serverUrl.first() ?: return@launch
+                val user = sessionManager.username.first() ?: return@launch
+                val pass = sessionManager.password.first() ?: return@launch
+
+                val categories = xtreamRepository.getSeriesCategories()
+                val categoryList = mutableListOf<MovieCategory>()
+
+                // For demo purposes, we limit to first 5 categories
+                categories.take(10).forEach { category ->
+                    val streams = xtreamRepository.getSeries(category.categoryId)
+                    if (streams.isNotEmpty()) {
+                        val movieList = streams.map { it.toMovie(url, user, pass) }
+                        categoryList.add(
+                            MovieCategory(
+                                id = category.categoryId,
+                                name = category.categoryName,
+                                movieList = movieList
+                            )
+                        )
+                    }
+                }
+
+                _uiState.value = ShowScreenUiState.Ready(categoryList)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                // Handle error state if needed
+            }
+        }
+    }
 }
 
 sealed interface ShowScreenUiState {
     data object Loading : ShowScreenUiState
     data class Ready(
-        val bingeWatchDramaList: MovieList,
-        val tvShowList: MovieList
+        val categoryList: List<MovieCategory>
     ) : ShowScreenUiState
 }

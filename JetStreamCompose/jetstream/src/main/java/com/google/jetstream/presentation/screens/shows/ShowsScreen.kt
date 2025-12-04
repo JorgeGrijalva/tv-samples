@@ -53,8 +53,7 @@ fun ShowsScreen(
 
         is ShowScreenUiState.Ready -> {
             Catalog(
-                tvShowList = currentState.tvShowList,
-                bingeWatchDramaList = currentState.bingeWatchDramaList,
+                categoryList = currentState.categoryList,
                 onTVShowClick = onTVShowClick,
                 onScroll = onScroll,
                 isTopBarVisible = isTopBarVisible,
@@ -66,9 +65,8 @@ fun ShowsScreen(
 
 @Composable
 private fun Catalog(
-    tvShowList: MovieList,
-    bingeWatchDramaList: MovieList,
-    onTVShowClick: (movie: Movie) -> Unit,
+    categoryList: List<com.google.jetstream.data.mappers.MovieCategory>,
+    onTVShowClick: (Movie) -> Unit,
     onScroll: (isTopBarVisible: Boolean) -> Unit,
     isTopBarVisible: Boolean,
     modifier: Modifier = Modifier
@@ -94,17 +92,12 @@ private fun Catalog(
         state = lazyListState,
         contentPadding = PaddingValues(top = childPadding.top, bottom = 104.dp)
     ) {
-        item {
-            MoviesScreenMovieList(
-                movieList = tvShowList,
-                onMovieClick = onTVShowClick
-            )
-        }
-        item {
+        items(categoryList.size) { index ->
+            val category = categoryList[index]
             MoviesRow(
                 modifier = Modifier.padding(top = childPadding.top),
-                title = StringConstants.Composable.BingeWatchDramasTitle,
-                movieList = bingeWatchDramaList,
+                title = category.name,
+                movieList = category.movieList,
                 onMovieSelected = onTVShowClick
             )
         }

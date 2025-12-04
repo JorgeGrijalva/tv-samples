@@ -64,6 +64,9 @@ fun Top10MoviesList(
     gradientColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
     onMovieClick: (movie: Movie) -> Unit
 ) {
+    if (movieList.isEmpty()) {
+        return
+    }
     var isListFocused by remember { mutableStateOf(false) }
     var selectedMovie by remember(movieList) { mutableStateOf(movieList.first()) }
 

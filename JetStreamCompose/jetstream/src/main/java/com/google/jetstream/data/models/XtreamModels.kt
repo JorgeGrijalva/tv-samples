@@ -108,3 +108,65 @@ data class SeriesStream(
     @SerialName("episode_run_time") val episodeRunTime: String? = null,
     @SerialName("category_id") val categoryId: String
 )
+
+@Serializable
+data class VodInfoResponse(
+    @SerialName("info") val info: VodInfo,
+    @SerialName("movie_data") val movieData: VodStream
+)
+
+@Serializable
+data class VodInfo(
+    @SerialName("movie_image") val movieImage: String? = null,
+    @SerialName("plot") val plot: String? = null,
+    @SerialName("cast") val cast: String? = null,
+    @SerialName("director") val director: String? = null,
+    @SerialName("genre") val genre: String? = null,
+    @SerialName("releasedate") val releaseDate: String? = null,
+    @SerialName("rating") val rating: String? = null,
+    @SerialName("duration") val duration: String? = null,
+    @SerialName("tmdb_id") val tmdbId: String? = null
+)
+
+@Serializable
+data class SeriesInfoResponse(
+    @SerialName("info") val info: SeriesInfo,
+    @SerialName("episodes") val episodes: Map<String, List<Episode>> = emptyMap()
+)
+
+@Serializable
+data class SeriesInfo(
+    @SerialName("name") val name: String? = null,
+    @SerialName("cover") val cover: String? = null,
+    @SerialName("plot") val plot: String? = null,
+    @SerialName("cast") val cast: String? = null,
+    @SerialName("director") val director: String? = null,
+    @SerialName("genre") val genre: String? = null,
+    @SerialName("releaseDate") val releaseDate: String? = null,
+    @SerialName("rating") val rating: String? = null,
+    @SerialName("backdrop_path") val backdropPath: List<String>? = null,
+    @SerialName("youtube_trailer") val youtubeTrailer: String? = null
+)
+
+@Serializable
+data class Episode(
+    @SerialName("id") val id: String,
+    @SerialName("episode_num") val episodeNum: Int, // Sometimes String in bad APIs, but usually Int
+    @SerialName("title") val title: String,
+    @SerialName("container_extension") val containerExtension: String,
+    @SerialName("info") val info: EpisodeInfo? = null,
+    @SerialName("custom_sid") val customSid: String? = null,
+    @SerialName("added") val added: String? = null,
+    @SerialName("season") val season: Int,
+    @SerialName("direct_source") val directSource: String? = null
+)
+
+@Serializable
+data class EpisodeInfo(
+    @SerialName("movie_image") val movieImage: String? = null,
+    @SerialName("plot") val plot: String? = null,
+    @SerialName("releasedate") val releaseDate: String? = null,
+    @SerialName("rating") val rating: String? = null,
+    @SerialName("duration") val duration: String? = null,
+    @SerialName("tmdb_id") val tmdbId: String? = null
+)

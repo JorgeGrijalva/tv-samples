@@ -20,17 +20,22 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.jetstream.data.entities.MovieDetails
-import com.google.jetstream.data.repositories.MovieRepository
+import com.google.jetstream.data.mappers.toMovieDetails
+import com.google.jetstream.data.repositories.SessionManager
+import com.google.jetstream.data.repositories.XtreamRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.runBlocking
 
 @HiltViewModel
 class MovieDetailsScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    repository: MovieRepository,
+    private val xtreamRepository: XtreamRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
     val uiState = savedStateHandle
         .getStateFlow<String?>(MovieDetailsScreen.MovieIdBundleKey, null)
@@ -38,8 +43,32 @@ class MovieDetailsScreenViewModel @Inject constructor(
             if (id == null) {
                 MovieDetailsScreenUiState.Error
             } else {
-                val details = repository.getMovieDetails(movieId = id)
-                MovieDetailsScreenUiState.Done(movieDetails = details)
+                // We don't know if it's a movie or series, so we try both
+                // In a real app, we should pass the type in navigation arguments
+                val url = runBlocking { sessionManager.serverUrl.first() } ?: ""
+                val user = runBlocking { sessionManager.username.first() } ?: ""
+                val pass = runBlocking { sessionManager.password.first() } ?: ""
+
+                if (url.isEmpty() || user.isEmpty() || pass.isEmpty()) {
+                    MovieDetailsScreenUiState.Error
+                } else {
+                    val intId = id.toIntOrNull()
+                    if (intId != null) {
+                        val vodDetails = xtreamRepository.getVodDetails(intId)
+                        if (vodDetails != null) {
+                            MovieDetailsScreenUiState.Done(vodDetails.toMovieDetails(url, user, pass))
+                        } else {
+                            val seriesDetails = xtreamRepository.getSeriesDetails(intId)
+                            if (seriesDetails != null) {
+                                MovieDetailsScreenUiState.Done(seriesDetails.toMovieDetails(intId, url, user, pass))
+                            } else {
+                                MovieDetailsScreenUiState.Error
+                            }
+                        }
+                    } else {
+                        MovieDetailsScreenUiState.Error
+                    }
+                }
             }
         }.stateIn(
             scope = viewModelScope,
